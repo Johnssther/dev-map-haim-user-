@@ -1,0 +1,44 @@
+---
+description: Reglas de la arquitectura por features (DDD); boundaries y imports
+globs: src/features/**/*,src/shared/**/*,app/**/*
+alwaysApply: true
+---
+
+# Arquitectura por features
+
+## Reglas de imports
+
+1. **Features**: cada feature es autónoma. No importar desde otra feature (ej. `src/features/users` no importa de `src/features/auth`).
+2. **API pública**: importar features solo desde su barrel: `@/features/auth`, `@/features/users`. No usar rutas internas como `@/features/auth/components/LoginForm`.
+3. **Shared**: no debe depender de ningún feature. Solo `shared` puede ser usado por `features` y `app`.
+4. **App**: la carpeta `app/` contiene solo layouts (`layout.tsx`) y páginas (`page.tsx`). Las páginas solo orquestan e importan desde `@/features/*` y `@/shared/*`. Proveedores y rutas están en `@/providers` y `@/routes` (dentro de `src/`).
+
+## Aliases
+
+- `@/features/<name>` → API pública del feature (solo lo exportado en `index.ts`).
+- `@/shared/components`, `@/shared/hooks`, `@/shared/utils`, `@/shared/types`.
+- `@/providers`, `@/routes`.
+
+## Estructura de un feature
+
+```
+src/features/<name>/
+  components/
+  hooks/
+  services/
+  types.ts
+  index.ts   ← exportar aquí todo lo público
+```
+
+## Ejemplos
+
+```ts
+// ✅ En app/page.tsx
+import { LoginForm } from '@/features/auth';
+import { UserList } from '@/features/users';
+import { Button } from '@/shared/components';
+
+// ❌ Evitar
+import { LoginForm } from '@/features/auth/components/LoginForm';
+import { useAuth } from '@/features/auth'; // y luego usar algo de users dentro de auth
+```
